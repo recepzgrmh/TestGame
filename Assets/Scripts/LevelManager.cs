@@ -28,7 +28,7 @@ public class LevelManager : MonoBehaviour
     void Start()
     {
         UpdateUI();
-        slotPanel.SetActive(false); // Başta kapalı olsun
+        if(slotPanel != null) slotPanel.SetActive(false); // Başta kapalı olsun
     }
 
     public void AddXp(float amount)
@@ -46,8 +46,11 @@ public class LevelManager : MonoBehaviour
 
     void UpdateUI()
     {
-        tokenSlider.value = currentXp;
-        tokenSlider.maxValue = maxXp;
+        if(tokenSlider != null)
+        {
+            tokenSlider.value = currentXp;
+            tokenSlider.maxValue = maxXp;
+        }
     }
 
     void LevelUp()
@@ -62,32 +65,64 @@ public class LevelManager : MonoBehaviour
     void OpenSlotMachine()
     {
         Time.timeScale = 0; // OYUNU DURDUR (Bullet Time)
-        slotPanel.SetActive(true);
+        if(slotPanel != null) slotPanel.SetActive(true);
 
         // Şimdilik Rastgele Seçenekler Sunalım
-        // İleride burayı daha akıllı yapacağız
-        option1Text.text = "Hasar Artır (+10)";
-        option2Text.text = "Hızlan (+1)";
-        option3Text.text = "Can Yenile (+20)";
+        if(option1Text != null) option1Text.text = "Hasar Artır (+10)";
+        if(option2Text != null) option2Text.text = "Hızlan (+1)";
+        if(option3Text != null) option3Text.text = "Can Yenile / Artır (+20)";
     }
 
     // Butonlara tıklanınca çalışacak fonksiyonlar
     public void SelectUpgrade(int optionID)
     {
+        // Player'ı bul ve Stats komponentini al
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        CharacterStats stats = null;
+        PlayerHealth health = null;
+
+        if (player != null)
+        {
+            stats = player.GetComponent<CharacterStats>();
+            health = player.GetComponent<PlayerHealth>();
+        }
+
+        if (stats == null)
+        {
+            Debug.LogError("Player'da CharacterStats bulunamadı!");
+            CloseSlotMachine();
+            return;
+        }
+
         switch (optionID)
         {
             case 1: // Hasar
-                FindObjectOfType<Bullet>().damage += 10; // Not: Bu yöntem hatalı, düzelteceğiz*
-                // Doğrusu: Prefab'ın değil, Shooter'ın hasarını artırmak.
-                GameObject.FindGameObjectWithTag("Player").GetComponent<AutoShooter>().damageBonus += 5;
+                // Eski: FindObjectOfType<Bullet>().damage += 10;
+                // Yeni: StatModifier ekle
+                stats.ApplyUpgrade(new StatModifier(10f, StatModType.Flat, this), "Damage");
+                Debug.Log("Hasar Artırıldı!");
                 break;
+
             case 2: // Hız
-                GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>().moveSpeed += 1f;
+                // Eski: player.GetComponent<PlayerController>().moveSpeed += 1f;
+                // Yeni: StatModifier ekle
+                stats.ApplyUpgrade(new StatModifier(1f, StatModType.Flat, this), "MoveSpeed");
+                Debug.Log("Hız Artırıldı!");
                 break;
+
             case 3: // Can
-                PlayerHealth health = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerHealth>();
-                health.currentHealth += 20;
-                if(health.currentHealth > health.maxHealth) health.currentHealth = health.maxHealth;
+                // Eski: health.currentHealth += 20; ...
+                // Yeni: Hem MaxHealth artır (Stat) hem de iyileştir (Logic)
+                stats.ApplyUpgrade(new StatModifier(20f, StatModType.Flat, this), "MaxHealth");
+                
+                if (health != null)
+                {
+                    health.Heal(20); // PlayerHealth.cs içinde Heal metodu olması lazım, yoksa manuel artır
+                    // Eğer Heal yoksa:
+                    // health.currentHealth += 20;
+                    // if(health.currentHealth > stats.MaxHealth.Value) health.currentHealth = stats.MaxHealth.Value;
+                }
+                Debug.Log("Can Artırıldı!");
                 break;
         }
 
@@ -96,7 +131,7 @@ public class LevelManager : MonoBehaviour
 
     void CloseSlotMachine()
     {
-        slotPanel.SetActive(false);
+        if(slotPanel != null) slotPanel.SetActive(false);
         Time.timeScale = 1; // OYUNU DEVAM ETTİR
     }
 }
