@@ -2,18 +2,30 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
-    public int maxHealth = 100;
-    public int currentHealth;
+    private CharacterStats stats;
+    public float currentHealth;
 
     void Start()
     {
-        currentHealth = maxHealth;
+        stats = GetComponent<CharacterStats>();
+        if (stats != null)
+        {
+            currentHealth = stats.MaxHealth.Value;
+        }
+        else
+        {
+            currentHealth = 100; // Fallback
+        }
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(float damage)
     {
-        currentHealth -= damage;
-        Debug.Log("Canın yandı! Kalan Can: " + currentHealth);
+        // Simple defense calculation: Damage - Defense
+        float defense = (stats != null) ? stats.Defense.Value : 0;
+        float actualDamage = Mathf.Max(1, damage - defense);
+
+        currentHealth -= actualDamage;
+        Debug.Log($"Canın yandı! Hasar: {actualDamage}, Kalan Can: {currentHealth}");
 
         if (currentHealth <= 0)
         {
@@ -21,13 +33,28 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public void HealFull()
+    {
+        if (stats != null)
+        {
+            currentHealth = stats.MaxHealth.Value;
+        }
+        else
+        {
+            currentHealth = 100;
+        }
+        Debug.Log("Player Healed Full!");
+    }
+
     void Die()
     {
         Debug.Log("ÖLDÜN! Borç ödeniyor...");
-        // GameManager'a haber ver, borcu kessin ve oyunu yeniden başlatsın
-        GameManager.Instance.PayDebtAndRestart();
+        // Use GameManager's new flow
+        GameManager.Instance.PlayerDied();
         
-        // Player'ı yok et (sahneden kaldır)
-        Destroy(gameObject);
+        // Disable player control but don't destroy, so we can revive
+        gameObject.SetActive(false); 
+        
+        // Note: GameManager will need to re-enable gameObject on Revive
     }
 }

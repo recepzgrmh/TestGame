@@ -2,68 +2,68 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    [Header("Ayarlar")]
-    public float speed = 2f;
-    public int maxHealth = 100; // Canı 100 olsun
-    public int coinDrop = 10;   // 10 Para versin
-    public int xpDrop = 20;     // 20 XP versin (YENİ)
+    [Header("Base Settings")]
+    public float moveSpeed = 2f;
+    public float maxHealth = 100f; 
+    public int xpDrop = 20;     
+    public int contactDamage = 10;
 
-    private int currentHealth;
-    private Transform player;
+    protected float currentHealth;
+    protected Transform player;
+    protected Rigidbody2D rb;
 
-    void Start()
+    protected virtual void Start()
     {
         currentHealth = maxHealth;
+        rb = GetComponent<Rigidbody2D>();
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
             player = playerObj.transform;
     }
 
-    void Update()
+    protected virtual void Update()
     {
         if (player == null) return;
-        
-        // Oyuncuya doğru git
+        Move();
+    }
+
+    protected virtual void Move()
+    {
+        // Default behavior: Simple follow (for Basic Enemies)
         transform.position = Vector2.MoveTowards(
             transform.position,
             player.position,
-            speed * Time.deltaTime
+            moveSpeed * Time.deltaTime
         );
     }
 
-    // Hasar Alma Fonksiyonu
-    public void TakeDamage(int damage)
+    public virtual void TakeDamage(float damage)
     {
         currentHealth -= damage;
+        // Optional: Flash sprite red, knockback, etc.
         
-        // Öldü mü?
         if (currentHealth <= 0)
         {
             Die();
         }
     }
 
-    void Die()
+    protected virtual void Die()
     {
-        // 1. PARA VER (Eski Özellik)
-        if (GameManager.Instance != null)
+        if (ExperienceManager.Instance != null)
         {
-            GameManager.Instance.AddMoney(coinDrop);
+            ExperienceManager.Instance.AddXP(xpDrop);
         }
-
-        // 2. XP VER (YENİ EKLENEN ÖZELLİK - Slot Makinesi İçin)
-        if (LevelManager.Instance != null)
+        else if (GameManager.Instance != null)
         {
-            LevelManager.Instance.AddXp(xpDrop);
+            GameManager.Instance.AddMoney(xpDrop); 
         }
         
-        // 3. YOK OL
         Destroy(gameObject);
     }
 
-    // Oyuncuya Çarpma (Kamikaze)
-    void OnCollisionEnter2D(Collision2D collision)
+    protected virtual void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Player"))
         {
@@ -71,11 +71,17 @@ public class Enemy : MonoBehaviour
             
             if (playerHealth != null)
             {
-                playerHealth.TakeDamage(20);
+                playerHealth.TakeDamage(contactDamage);
             }
-
-            // Çarpınca da ölsün ve XP vermesin (veya istersen Die() çağırabilirsin)
-            Destroy(gameObject);
+            
+            // Default: Destroy on impact (Kamikaze)
+            // Override in Tank to NOT destroy
+            HandlePlayerImpact(); 
         }
+    }
+
+    protected virtual void HandlePlayerImpact()
+    {
+        Destroy(gameObject);
     }
 }

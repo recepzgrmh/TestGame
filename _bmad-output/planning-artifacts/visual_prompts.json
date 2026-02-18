@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "name": "Debt Runner",
+    "visual_style": "2D Dark Pixel Art, Side-View, Neon-Noir, Gritty, High Contrast",
+    "engine": "Unity",
+    "perspective": "Side-Scrolling Platformer",
+    "global_modifiers": "--ar 3:2 --v 6.0 --style raw --no blur, photorealistic, 3d render"
+  },
+  "assets": [
+    {
+      "id": "player_gambler",
+      "name": "The Gambler",
+      "role": "Player Character",
+      "description": "A lost soul bound by debt, wielding a holy slot machine as a weapon.",
+      "prompts": {
+        "idle": "2D pixel art sprite, side view, The Gambler character standing idle, wearing tattered noir trench coat, holding a glowing holy slot machine weapon, dark atmosphere, neon green debt numbers floating around head, detailed pixel art, dark background --no blur",
+        "run": "2D pixel art sprite sheet, side view, The Gambler running animation, trench coat flowing back, clutching slot machine weapon tightly, frantic movement, neon trails, dark gritty pixel art --no blur",
+        "attack": "2D pixel art sprite sheet, side view, The Gambler attacking, pulling the lever of the slot machine gun, firing golden coins like bullets, muzzle flash is neon dollar sign, aggressive posture, pixel art style --no blur",
+        "death": "2D pixel art sprite sheet, side view, The Gambler dying animation, collapsing to knees, slot machine breaking apart, coins spilling out, soul leaving body as a bankrupt receipt, dark tragic pixel art --no blur"
+      }
+    },
+    {
+      "id": "enemy_swarm_cards",
+      "name": "Card Swarm",
+      "role": "Swarm Enemy (Flying)",
+      "description": "Flying, sharp, dark playing cards that move in flocks.",
+      "prompts": {
+        "idle": "2D pixel art sprite, side view, a single floating playing card enemy, dark corrupted design, Ace of Spades with a skull face, sharp metallic edges, hovering, dark purple aura, detailed pixel art --no blur",
+        "move": "2D pixel art sprite sheet, side view, flock of sharp playing cards flying, aggressive movement, cards spinning like shurikens, dark red trails, swarm behavior, gritty pixel art --no blur",
+        "attack": "2D pixel art sprite sheet, side view, playing card enemy slashing forward, edge glowing red, paper cut effect, speed lines, vicious motion, pixel art style --no blur",
+        "death": "2D pixel art sprite sheet, side view, playing card enemy being torn in half, burning away into black confetti, dissolving effect, dark pixel art --no blur"
+      }
+    },
+    {
+      "id": "enemy_tank_dice",
+      "name": "Neon Dice Hulk",
+      "role": "Tank Enemy (Ground)",
+      "description": "Heavy, lumbering, neon-lit giant dice.",
+      "prompts": {
+        "idle": "2D pixel art sprite, side view, massive cube-shaped dice enemy, heavy mechanical legs, glowing neon blue pips (dots), cracks in the surface leaking light, imposing stance, dark background, detailed pixel art --no blur",
+        "move": "2D pixel art sprite sheet, side view, giant neon dice enemy walking heavily, screen shake impact, mechanical legs stomping, slow lumbering movement, neon lights pulsing, gritty pixel art --no blur",
+        "attack": "2D pixel art sprite sheet, side view, giant dice enemy performing a ground smash, glowing neon shockwave, charging up energy, heavy impact frame, pixel art style --no blur",
+        "death": "2D pixel art sprite sheet, side view, giant dice enemy shattering into smaller cubes, neon light explosion, mechanical parts falling apart, satisfying destruction, pixel art --no blur"
+      }
+    },
+    {
+      "id": "enemy_token_roller",
+      "name": "Cursed Token",
+      "role": "Medium Enemy (Ground)",
+      "description": "A rolling, metallic, cursed coin.",
+      "prompts": {
+        "idle": "2D pixel art sprite, side view, large cursed gold coin standing on edge, face on the coin is screaming or weeping, metallic texture, tarnished gold, eerie glow, detailed pixel art --no blur",
+        "move": "2D pixel art sprite sheet, side view, cursed coin rolling fast, motion blur, sparks flying from ground contact, aggressive rotation, metallic shine, pixel art style --no blur",
+        "attack": "2D pixel art sprite sheet, side view, cursed coin jumping and spinning to slice, edge becomes sawblade, golden light trail, spin attack, pixel art --no blur",
+        "death": "2D pixel art sprite sheet, side view, cursed coin melting into gold slag, losing its glow, face on coin freezing in horror, metallic dissolve, pixel art --no blur"
+      }
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "bg_layer_1_back",
+      "name": "The Debt Horizon",
+      "role": "Parallax Layer 1 (Back)",
+      "description": "Distant, smoky depths with giant debt counters and wheels.",
+      "prompt": "2D pixel art parallax background layer, far background, infinite rows of monolithic digital signs displaying rising red debt numbers, smoky noir fog, silhouettes of massive industrial roulette wheels turning slowly in the distance, deep dark blue and black palette, cyberpunk noir atmosphere, seamless horizontal looping --ar 3:2 --tile --no blur"
+    },
+    {
+      "id": "bg_layer_2_mid",
+      "name": "The Abandoned Floor",
+      "role": "Parallax Layer 2 (Mid)",
+      "description": "The casino floor, messy and atmospheric.",
+      "prompt": "2D pixel art parallax background layer, mid-ground, interior of a destroyed casino, overturned poker tables, shattered chandeliers, volumetric lighting beams directly from above (god rays) illuminating dust motes, scattered playing cards on floor, muted green and brown tones, noir shadows, detailed atmospheric depth, seamless horizontal looping --ar 3:2 --tile --no blur"
+    },
+    {
+      "id": "bg_layer_3_ground",
+      "name": "The Gritty Stage",
+      "role": "Main Platform (Ground)",
+      "description": "The rough floor the player walks on.",
+      "prompt": "2D pixel art tileable ground texture, side view platform, cracked dark expensive casino carpet pattern mixed with rough concrete, old dried blood stains, occasional gold coin embedded in the floor, high contrast dark texture, distinct top edge for platforming, seamless horizontal looping --ar 3:2 --tile --no blur"
+    }
+  ]
+}

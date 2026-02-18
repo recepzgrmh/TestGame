@@ -2,53 +2,98 @@ using UnityEngine;
 
 public class AutoShooter : MonoBehaviour
 {
-    public GameObject bulletPrefab; // Mermi prefabı buraya gelecek
-    public float fireRate = 0.5f;   // Saniyede kaç mermi
-    public float bulletSpeed = 10f; // Mermi hızı
-    public float range = 8f;        // Menzil
-public int damageBonus = 0;
+    public GameObject bulletPrefab;
+    public Transform firePoint; // Assign in Inspector (child object)
+
+    private CharacterStats stats;
     private float timer;
+
+    [Header("Optimization")]
+    public float targetCheckInterval = 0.2f; // Don't check every frame
+    private float targetCheckTimer;
+    private Transform currentTarget;
+
+    void Start()
+    {
+        stats = GetComponent<CharacterStats>();
+        if(firePoint == null) firePoint = transform; // Fallback
+    }
 
     void Update()
     {
+        if (GameManager.Instance.CurrentState != GameState.Playing) return;
+
+        float fireRate = (stats != null) ? stats.FireRate.Value : 1f;
+
         timer += Time.deltaTime;
-        if (timer >= fireRate)
+        if (timer >= (1f / fireRate)) // Convert Rate (shots/sec) to Interval (sec/shot)
         {
-            Shoot();
-            timer = 0; // Sayacı sıfırla
+            FindTarget(); // Check before shooting
+            if (currentTarget != null)
+            {
+                Shoot(currentTarget);
+                timer = 0;
+            }
         }
     }
 
-    void Shoot()
+    void FindTarget()
     {
-        // Sahnedeki tüm düşmanları bul
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        // Simple overlap check instead of FindGameObjectsWithTag
+        // Assumes enemies are on "Enemy" Layer or have colliders
+        float range = 10f; // Could be a stat too!
         
-        GameObject closestEnemy = null;
-        float minDistance = range; // Sadece menzil içindekilere bak
+        // Find closest
+        Collider2D[] hitColliders = Physics2D.OverlapCircleAll(transform.position, range);
+        float minDst = float.MaxValue;
+        Transform closest = null;
 
-        // En yakınını hesapla
-        foreach (GameObject enemy in enemies)
+        foreach (var hit in hitColliders)
         {
-            float distance = Vector2.Distance(transform.position, enemy.transform.position);
-            if (distance < minDistance)
+            if (hit.CompareTag("Enemy"))
             {
-                minDistance = distance;
-                closestEnemy = enemy;
+                float dst = Vector2.Distance(transform.position, hit.transform.position);
+                if (dst < minDst)
+                {
+                    minDst = dst;
+                    closest = hit.transform;
+                }
+            }
+        }
+        
+        currentTarget = closest;
+    }
+
+    void Shoot(Transform target)
+    {
+        if (bulletPrefab == null) return;
+
+        // Spread logic could go here too (Multishot)
+
+        GameObject bulletStart = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+        Bullet b = bulletStart.GetComponent<Bullet>();
+        
+        if (b != null && stats != null)
+        {
+            b.damage = Mathf.RoundToInt(stats.Damage.Value);
+            
+            if (Random.value < stats.CritChance.Value)
+            {
+                b.damage = Mathf.RoundToInt(b.damage * stats.CritDamage.Value);
+                // Maybe change color or size for crit?
+                bulletStart.transform.localScale *= 1.5f; 
             }
         }
 
-        // Eğer menzilde düşman varsa ateş et
-        if (closestEnemy != null)
+        Vector2 direction = (target.position - firePoint.position).normalized;
+        
+        Rigidbody2D rb = bulletStart.GetComponent<Rigidbody2D>();
+        if (rb != null)
         {
-            // Mermiyi oluştur
-            GameObject bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
-            Bullet b = bullet.GetComponent<Bullet>();b.damage = b.damage + damageBonus;
-            // Düşmana doğru yönü bul
-            Vector2 direction = (closestEnemy.transform.position - transform.position).normalized;
-            
-            // Mermiye hız ver
-            bullet.GetComponent<Rigidbody2D>().linearVelocity = direction * bulletSpeed;
+            rb.linearVelocity = direction * 10f; // Bullet Speed could be a stat too
         }
+
+        // Optional: Destroy after time
+        Destroy(bulletStart, 3f);
     }
 }
