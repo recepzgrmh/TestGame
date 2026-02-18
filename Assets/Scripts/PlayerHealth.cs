@@ -46,6 +46,20 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Player Healed Full!");
     }
 
+    public void Heal(float amount)
+    {
+        if (stats != null)
+        {
+            float maxHealth = stats.MaxHealth.Value;
+            currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
+        }
+        else
+        {
+            currentHealth = Mathf.Min(currentHealth + amount, 100f);
+        }
+        Debug.Log($"Player Healed {amount}. Current HP: {currentHealth}");
+    }
+
     void Die()
     {
         Debug.Log("ÖLDÜN! Borç ödeniyor...");
